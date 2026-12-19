@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Word Chain Stories｜故事接龍</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="phone" id="app">
+
+    <!-- ========== 畫面 1：首頁 ========== -->
+    <section class="screen" id="screen-home">
+      <!-- 景深：最後面是糊掉的書封，中間和前面是飄動的單字，標題在焦點上 -->
+      <div class="home-bg" id="home-bg" aria-hidden="true"></div>
+      <div class="home-words" id="home-words" aria-hidden="true"></div>
+      <button class="icon-btn home-gear" id="home-gear" data-open-settings aria-label="設定"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M9.85 5.34 L10.24 2.97 L13.76 2.97 L14.15 5.34 L15.19 5.77 L17.14 4.37 L19.63 6.86 L18.23 8.81 L18.66 9.85 L21.03 10.24 L21.03 13.76 L18.66 14.15 L18.23 15.19 L19.63 17.14 L17.14 19.63 L15.19 18.23 L14.15 18.66 L13.76 21.03 L10.24 21.03 L9.85 18.66 L8.81 18.23 L6.86 19.63 L4.37 17.14 L5.77 15.19 L5.34 14.15 L2.97 13.76 L2.97 10.24 L5.34 9.85 L5.77 8.81 L4.37 6.86 L6.86 4.37 L8.81 5.77 Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <div class="home">
+        <p class="eyebrow">An English word-chain game</p>
+        <h1 class="home-title">Word Chain <em>Stories</em></h1>
+        <button class="btn btn-primary home-start" id="btn-start">開始</button>
+      </div>
+    </section>
+
+    <!-- ========== 畫面 2：選書 ========== -->
+    <section class="screen" id="screen-books" hidden>
+      <header class="bar">
+        <button class="icon-btn" data-back="home" aria-label="返回"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <span class="bar-title"></span>
+        <button class="text-btn" data-open-record>紀錄</button>
+        <button class="text-btn" data-open-vocab data-vocab-count>單字本</button>
+        <button class="icon-btn" data-open-settings aria-label="設定"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M9.85 5.34 L10.24 2.97 L13.76 2.97 L14.15 5.34 L15.19 5.77 L17.14 4.37 L19.63 6.86 L18.23 8.81 L18.66 9.85 L21.03 10.24 L21.03 13.76 L18.66 14.15 L18.23 15.19 L19.63 17.14 L17.14 19.63 L15.19 18.23 L14.15 18.66 L13.76 21.03 L10.24 21.03 L9.85 18.66 L8.81 18.23 L6.86 19.63 L4.37 17.14 L5.77 15.19 L5.34 14.15 L2.97 13.76 L2.97 10.24 L5.34 9.85 L5.77 8.81 L4.37 6.86 L6.86 4.37 L8.81 5.77 Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </header>
+      <nav class="tabs" id="level-tabs"></nav>
+      <div class="shelf" id="shelf"></div>
+      <p class="shelf-hint">轉動轉盤選書，點中間的封面進入</p>
+    </section>
+
+    <!-- ========== 畫面 3：選關卡（拼圖） ========== -->
+    <section class="screen" id="screen-levels" hidden>
+      <header class="bar">
+        <button class="icon-btn" data-back="books" aria-label="返回"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <span class="bar-title" id="levels-title"></span>
+        <button class="icon-btn" data-open-settings aria-label="設定"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M9.85 5.34 L10.24 2.97 L13.76 2.97 L14.15 5.34 L15.19 5.77 L17.14 4.37 L19.63 6.86 L18.23 8.81 L18.66 9.85 L21.03 10.24 L21.03 13.76 L18.66 14.15 L18.23 15.19 L19.63 17.14 L17.14 19.63 L15.19 18.23 L14.15 18.66 L13.76 21.03 L10.24 21.03 L9.85 18.66 L8.81 18.23 L6.86 19.63 L4.37 17.14 L5.77 15.19 L5.34 14.15 L2.97 13.76 L2.97 10.24 L5.34 9.85 L5.77 8.81 L4.37 6.86 L6.86 4.37 L8.81 5.77 Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </header>
+      <div class="levels-body">
+        <div class="puzzle-wrap">
+          <div class="puzzle" id="puzzle"></div>
+          <p class="credit" id="puzzle-credit"></p>
+        </div>
+        <ol class="level-list" id="level-list"></ol>
+      </div>
+    </section>
+
+    <!-- ========== 畫面 4：對話闖關 ========== -->
+    <section class="screen" id="screen-play" hidden>
+      <header class="bar">
+        <button class="icon-btn" data-back="levels" aria-label="返回"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="bar-stack">
+          <span class="bar-title" id="play-title"></span>
+          <span class="bar-sub" id="play-sub"></span>
+        </div>
+        <span class="rounds" id="rounds"></span>
+      </header>
+      <div class="play-body">
+      <aside class="play-aside" id="play-aside"></aside>
+      <div class="play-main">
+      <div class="chat" id="chat"></div>
+      <div class="composer">
+        <p class="rule" id="rule"></p>
+        <div class="composer-row">
+          <textarea id="input" rows="2" placeholder="Write one English sentence…" autocomplete="off" spellcheck="false"></textarea>
+          <button class="btn btn-primary send" id="btn-send">送出</button>
+        </div>
+        <div class="composer-tools">
+          <span class="tools-left"><button class="link-btn" id="btn-reroll">換一句故事</button><button class="link-btn" data-open-vocab data-vocab-count>單字本</button><button class="link-btn" id="btn-restart">重新開始這一關</button></span>
+          <span class="mode-tag" id="mode-tag"></span>
+        </div>
+      </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- ========== 設定面板 ========== -->
+    <div class="sheet" id="sheet-settings" hidden>
+      <div class="sheet-card settings">
+        <!-- 第一層：分類 -->
+        <div class="set-view" data-view="root">
+          <h2>設定</h2>
+          <nav class="set-list">
+            <button class="set-row" data-set-view="key"><span class="set-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.2"/><path d="M11 12l8.5-8.5M16.5 6l2.5 2.5M14.5 8l2 2"/></svg></span><span class="set-txt"><b>API key</b></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9.5 6l6 6-6 6"/></svg></button>
+            <button class="set-row" data-set-view="model"><span class="set-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg></span><span class="set-txt"><b>AI 模型</b></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9.5 6l6 6-6 6"/></svg></button>
+            <button class="set-row" data-set-view="strict"><span class="set-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5h9l3 3v12h-12z"/><path d="M9 11l1.8 1.8L15 8.8"/><path d="M9 16h6"/></svg></span><span class="set-txt"><b>批改標準</b></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9.5 6l6 6-6 6"/></svg></button>
+            <button class="set-row" data-set-view="pal"><span class="set-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="16" rx="4.2" ry="3.4"/><circle cx="6.5" cy="10.5" r="1.8"/><circle cx="10" cy="6.8" r="1.8"/><circle cx="14" cy="6.8" r="1.8"/><circle cx="17.5" cy="10.5" r="1.8"/></svg></span><span class="set-txt"><b>聊天夥伴</b></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9.5 6l6 6-6 6"/></svg></button>
+            <button class="set-row" data-set-view="font"><span class="set-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 18.5L8.5 5.5l5 13"/><path d="M5.4 13.8h6.2"/><path d="M15.5 12.2a3 3 0 1 1 0 4.6"/><path d="M21 10.5v8"/><circle cx="18" cy="14.5" r="3"/></svg></span><span class="set-txt"><b>字體</b></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9.5 6l6 6-6 6"/></svg></button>
+            <button class="set-row" id="btn-guide"><span class="set-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M15.6 8.4l-2 5.2-5.2 2 2-5.2z"/></svg></span><span class="set-txt"><b>操作指南</b></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9.5 6l6 6-6 6"/></svg></button>
+            <button class="set-row" data-set-view="data"><span class="set-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 8.5h15v10a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M3.5 4.5h17v4h-17z"/><path d="M10 12.5h4"/></svg></span><span class="set-txt"><b>闖關進度</b></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9.5 6l6 6-6 6"/></svg></button>
+          </nav>
+          <div class="sheet-actions"><span></span><button class="btn btn-ghost" id="btn-close-settings">完成</button></div>
+        </div>
+
+        <!-- AI 金鑰 -->
+        <div class="set-view" data-view="key" hidden>
+          <button class="set-back" data-set-view="root"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M14.5 6l-6 6 6 6"/></svg>設定</button>
+          <h2>API key</h2>
+          <p class="set-intro">金鑰就像一把鑰匙，讓這個網頁可以用你的帳號請 AI 批改句子。金鑰只存在這台裝置的瀏覽器裡，不會上傳到其他地方。</p>
+          <button class="help-link" data-set-view="keyhelp">不知道怎麼拿到金鑰？看教學 →</button>
+          <div class="no-key">
+          <label class="check">
+            <input type="checkbox" id="demo-toggle" />
+            <span>先用示範模式玩玩看（不連 AI，分數和回應都是固定規則產生的）</span>
+          </label>
+          </div>
+          <h3 class="set-h">Groq（回應比較快）</h3>
+          <label class="field">
+            <span>Groq API 金鑰</span>
+            <input type="password" id="groq-key" placeholder="貼上你的金鑰（gsk_…）" autocomplete="off" />
+          </label>
+          <button class="btn btn-primary" id="btn-groq">儲存並測試 Groq</button>
+          <p class="detect-msg" id="groq-msg"></p>
+          <h3 class="set-h">Gemini（Google）</h3>
+          <label class="field">
+            <span>Gemini API 金鑰</span>
+            <input type="password" id="key-input" placeholder="貼上你的金鑰（AIza…）" autocomplete="off" />
+          </label>
+          <button class="btn btn-primary" id="btn-detect">儲存並偵測可用模型</button>
+          <p class="detect-msg" id="detect-msg"></p>
+          <small class="set-note">只有 Gemini 能幫 RAG 找最相關的句子；沒有 Gemini 金鑰時，會改用「共同詞」比對。兩把都貼效果最好。</small>
+        </div>
+
+        <!-- 金鑰教學 -->
+        <div class="set-view" data-view="keyhelp" hidden>
+          <button class="set-back" data-set-view="key"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M14.5 6l-6 6 6 6"/></svg>API key</button>
+          <h2>怎麼拿到金鑰</h2>
+          <p class="set-intro">只要拿其中一把就能玩。想要回應快，選 Groq。</p>
+          <section class="howto">
+            <h3>Groq</h3>
+            <ol>
+              <li>打開 <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>，用 Google 帳號或 Email 登入。</li>
+              <li>按「Create API Key」，取一個名字（例如 word-chain）。</li>
+              <li>畫面會顯示一串 <code>gsk_</code> 開頭的金鑰，按複製。這串只會出現一次，關掉就看不到了。</li>
+              <li>回到這裡，貼到「Groq API 金鑰」，按「儲存並測試 Groq」。</li>
+            </ol>
+          </section>
+          <section class="howto">
+            <h3>Gemini</h3>
+            <ol>
+              <li>打開 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>，用 Google 帳號登入。第一次使用時，同意服務條款後 AI Studio 會自動建立一個專案和金鑰。</li>
+              <li>如果沒有自動建立，在 API Keys 頁面按「Create API key」。</li>
+              <li>複製 <code>AIza</code> 開頭的金鑰。</li>
+              <li>回到這裡，貼到「Gemini API 金鑰」，按「儲存並偵測可用模型」。</li>
+            </ol>
+          </section>
+          <p class="set-note">小提醒：金鑰不要傳給別人，也不要貼到公開的地方（例如 GitHub）。費用和使用額度以官方頁面的說明為準。</p>
+          <p class="set-note">資料來源：<a href="https://console.groq.com/docs/quickstart" target="_blank" rel="noopener">Groq Quickstart</a>、<a href="https://aistudio.google.com/docs/api-key" target="_blank" rel="noopener">Google AI Studio：Using Gemini API keys</a></p>
+        </div>
+
+        <!-- 選擇 AI -->
+        <div class="set-view" data-view="model" hidden>
+          <button class="set-back" data-set-view="root"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M14.5 6l-6 6 6 6"/></svg>設定</button>
+          <h2>AI 模型</h2>
+          <fieldset class="provider">
+            <legend>批改和查單字用哪一家</legend>
+            <label><input type="radio" name="provider" value="groq" /> <span><b>Groq</b>　回應快</span></label>
+            <label><input type="radio" name="provider" value="gemini" /> <span><b>Gemini</b>　Google</span></label>
+          </fieldset>
+          <label class="field">
+            <span>Groq 模型</span>
+            <select id="groq-model"></select>
+          </label>
+          <label class="field">
+            <span>Gemini 批改模型</span>
+            <select id="chat-model"></select>
+          </label>
+          <label class="field">
+            <span>Gemini 找句子的模型（RAG 用的 embedding）</span>
+            <select id="embed-model"></select>
+          </label>
+          <small class="set-note">Gemini 的模型清單要先在「API key」按「儲存並偵測可用模型」才會出現。</small>
+        </div>
+
+        <!-- 批改標準 -->
+        <div class="set-view" data-view="strict" hidden>
+          <button class="set-back" data-set-view="root"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M14.5 6l-6 6 6 6"/></svg>設定</button>
+          <h2>批改標準</h2>
+          <fieldset class="provider strict">
+            <legend>AI 改你的句子時要多嚴格</legend>
+            <label><input type="radio" name="strict" value="auto" /> <span><b>依書的等級</b></span></label>
+            <label><input type="radio" name="strict" value="easy" /> <span><b>寬鬆</b></span></label>
+            <label><input type="radio" name="strict" value="normal" /> <span><b>標準</b></span></label>
+            <label><input type="radio" name="strict" value="strict" /> <span><b>嚴格</b></span></label>
+          </fieldset>
+          <p class="set-intro" id="strict-text"></p>
+        </div>
+
+        <!-- 陪你的夥伴 -->
+        <div class="set-view" data-view="pal" hidden>
+          <button class="set-back" data-set-view="root"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M14.5 6l-6 6 6 6"/></svg>設定</button>
+          <h2>聊天夥伴</h2>
+          <p class="set-intro">每寫完一句，牠會用自己的個性回你一句話。點一下就換。</p>
+          <div class="pal-grid" id="pal-grid-set"></div>
+        </div>
+
+        <!-- 字體 -->
+        <div class="set-view" data-view="font" hidden>
+          <button class="set-back" data-set-view="root"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M14.5 6l-6 6 6 6"/></svg>設定</button>
+          <h2>字體</h2>
+          <fieldset class="provider font-pick">
+            <legend>英文字體</legend>
+            <label><input type="radio" name="font" value="book" /> <span style="font-family:'Fraunces'"><b>Book</b></span></label>
+            <label><input type="radio" name="font" value="classic" /> <span style="font-family:'EB Garamond'"><b>Classic</b></span></label>
+            <label><input type="radio" name="font" value="round" /> <span style="font-family:'Nunito'"><b>Round</b></span></label>
+            <label><input type="radio" name="font" value="hand" /> <span style="font-family:'Patrick Hand'"><b>Handwriting</b></span></label>
+            <label><input type="radio" name="font" value="type" /> <span style="font-family:'Courier Prime'"><b>Typewriter</b></span></label>
+          </fieldset>
+          <fieldset class="provider size-pick">
+            <legend>字的大小</legend>
+            <label><input type="radio" name="fsize" value="s" /> <span style="font-size:13px"><b>小</b></span></label>
+            <label><input type="radio" name="fsize" value="m" /> <span style="font-size:15px"><b>中</b></span></label>
+            <label><input type="radio" name="fsize" value="l" /> <span style="font-size:18px"><b>大</b></span></label>
+          </fieldset>
+          <div class="font-preview">
+            <p class="fp-en">The Lion lay asleep in the forest.</p>
+            <p class="fp-en">I saw a little mouse under the tree.</p>
+          </div>
+        </div>
+
+        <!-- 闖關進度 -->
+        <div class="set-view" data-view="data" hidden>
+          <button class="set-back" data-set-view="root"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M14.5 6l-6 6 6 6"/></svg>設定</button>
+          <h2>闖關進度</h2>
+          <p class="set-intro">清除後，所有書的拼圖和關卡都會回到還沒玩過的樣子。單字本和學習紀錄不會被刪掉。</p>
+          <button class="btn btn-ghost danger-btn" id="btn-reset">清除闖關進度</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 關卡結算 ========== -->
+    <div class="sheet" id="sheet-result" hidden>
+      <div class="sheet-card result" id="result-card"></div>
+    </div>
+
+    <!-- ========== 過關回顧 ========== -->
+    <div class="sheet" id="sheet-recap" hidden>
+      <div class="sheet-card recap">
+        <div id="recap-body" class="recap-body"></div>
+        <button class="btn btn-ghost" id="btn-close-recap">關閉</button>
+      </div>
+    </div>
+
+    <!-- ========== 單字本 ========== -->
+    <div class="sheet" id="sheet-vocab" hidden>
+      <div class="sheet-card vocab">
+        <h2>單字本</h2>
+        <ol class="vocab-list" id="vocab-list"></ol>
+        <div class="row"><button class="btn btn-ghost" id="btn-close-vocab">關閉</button><button class="btn btn-primary" id="btn-quiz">小測驗</button></div>
+      </div>
+    </div>
+
+    <!-- ========== 學習紀錄 ========== -->
+    <div class="sheet" id="sheet-record" hidden>
+      <div class="sheet-card record">
+        <div id="record-body" class="scroll-body"></div>
+        <button class="btn btn-ghost" id="btn-close-record">關閉</button>
+      </div>
+    </div>
+
+    <!-- ========== 單字小測驗 ========== -->
+    <div class="sheet" id="sheet-companion" hidden>
+      <div class="sheet-card">
+        <h2>選一位陪你的夥伴</h2>
+        <p class="sheet-note">每寫完一句，牠會用自己的個性回你一句話。之後可以在設定裡更換。</p>
+        <div class="pal-grid" id="companion-list"></div>
+        <div class="sheet-actions"><span></span><button class="btn btn-ghost" id="btn-close-companion">取消</button></div>
+      </div>
+    </div>
+
+    <div class="sheet" id="sheet-quiz" hidden>
+      <div class="sheet-card quiz">
+        <div id="quiz-body"></div>
+        <button class="link-btn" id="btn-close-quiz">結束測驗</button>
+      </div>
+    </div>
+
+    <!-- ========== 操作指南（聚光燈） ========== -->
+    <div class="tour" id="tour" hidden>
+      <div class="tour-block" id="tb-top"></div><div class="tour-block" id="tb-bottom"></div>
+      <div class="tour-block" id="tb-left"></div><div class="tour-block" id="tb-right"></div>
+      <div class="tour-hole" id="tour-hole"></div>
+      <div class="tour-card" id="tour-card"></div>
+    </div>
+    <div id="sheet-guide" hidden></div>
+
+  </div>
+
+  <script src="books.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
