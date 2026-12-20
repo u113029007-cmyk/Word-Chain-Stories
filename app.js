@@ -1219,6 +1219,7 @@ function saveDraft() {
   if (state.busy && state.preSend) { store.set(draftKey(state.book.id, state.levelIdx), state.preSend); return; }
   const chat = $("#chat").cloneNode(true);
   chat.querySelectorAll(".waiting").forEach(el => el.closest(".msg").remove());   // 等待中的泡泡不用存
+  chat.querySelectorAll(".msg.transient").forEach(el => el.remove());              // 「已接續上次的進度」只是當下的提示，不存
   store.set(draftKey(state.book.id, state.levelIdx), {
     round: state.round,
     scores: state.scores,
@@ -1255,15 +1256,26 @@ function startLevel(levelIdx, { fresh = false, tour: tourMode = false } = {}) {
   $("#mode-tag").textContent = settings.demo ? "示範模式" : settings.modelLabel;
   show("play");
 
+  // 已經過關、而且沒有寫到一半的新一局：顯示上次的紀錄（想重玩再按「再玩一次」）
+  const passed = getProgress(b.id).done.includes(levelIdx);
+  if (!tourMode && !fresh && passed && (!draft || draft.round === 0)) {
+    if (draft) clearDraft(b.id, levelIdx);
+    showLevelRecord(levelIdx);
+    return;
+  }
+
   if (draft) {
     Object.assign(state, {
       round: draft.round, scores: draft.scores, issues: draft.issues,
       usedIds: new Set(draft.usedIds), chainWord: draft.chainWord, storyLine: draft.storyLine, memo: draft.memo || [], written: draft.written || []
     });
     $("#chat").innerHTML = draft.chat;
+    // 舊版存檔裡可能已經疊了好幾句「已接續…」，先清掉
+    $("#chat").querySelectorAll(".msg.system").forEach(el => { if (el.textContent.startsWith("已接續上次的進度")) el.remove(); });
     $("#input").value = draft.input || "";
     renderRule();
     addSystem("已接續上次的進度。想從頭來，按下方的「重新開始這一關」。");
+    $("#chat").lastElementChild.classList.add("transient");
     renderRounds();
     renderPlayAside();
     warmLevel(b.id, levelIdx);
@@ -1278,6 +1290,58 @@ function startLevel(levelIdx, { fresh = false, tour: tourMode = false } = {}) {
   renderRounds();
   renderPlayAside();
   warmLevel(b.id, levelIdx);
+}
+
+// =============================================================
+// 過關紀錄：過關後再點進這一關，看得到上次的對話與分數
+//   存在 localStorage，key = record:書:關卡（過關時存）
+//   這個功能加入前就過關的關卡沒有完整對話，改用學習紀錄裡的句子和分數
+// =============================================================
+const recordKey = (bookId, levelIdx) => `record:${bookId}:${levelIdx}`;
+
+function showLevelRecord(levelIdx) {
+  const b = state.book;
+  const best = getProgress(b.id).best[levelIdx];
+  const rec = store.get(recordKey(b.id, levelIdx), null);
+  if (rec) {
+    Object.assign(state, { round: ROUNDS_PER_LEVEL, scores: rec.scores || [], issues: rec.issues || [], usedIds: new Set(rec.usedIds || []) });
+    $("#chat").innerHTML = rec.chat;
+  } else {
+    // 舊的關卡：從學習紀錄找這一關最近寫的 3 句
+    const hist = store.get("history", []).filter(h => h.book === b.id && h.level === levelIdx).slice(-ROUNDS_PER_LEVEL);
+    Object.assign(state, {
+      round: ROUNDS_PER_LEVEL, scores: hist.map(h => h.total), usedIds: new Set(),
+      issues: hist.map(h => ({ sentence: h.s, corrected: h.fix, spelling: [], grammar: [] }))
+    });
+    if (hist.length) {
+      hist.forEach((h, i) => {
+        addUser(h.s);
+        const fixed = h.fix && h.fix !== h.s;
+        const d = document.createElement("div");
+        d.className = "msg system";
+        d.textContent = `第 ${i + 1} 句 · ${h.total} 分${fixed ? `　修改後：${h.fix}` : ""}`;
+        $("#chat").appendChild(d);
+      });
+    } else {
+      addSystem("找不到這一關以前寫的句子（可能是清除過紀錄）。");
+    }
+  }
+  const d = document.createElement("div");
+  d.className = "msg result-inline";
+  d.innerHTML = `<div class="result"><p>這一關已經過關${rec ? ` · ${rec.d}` : ""}</p>
+    <div class="big pass">${best ?? rec?.avg ?? ""}</div>
+    <p>上面是你上次的紀錄</p>
+    <button class="link-btn" data-result="recap">回顧這一章原文與修改建議</button>
+    <div class="row"><button class="btn btn-ghost" data-result="levels">回拼圖</button><button class="btn btn-primary" data-result="replay">再玩一次</button></div></div>`;
+  $("#chat").appendChild(d);
+  $("#input").value = "";
+  $("#input").disabled = true;
+  $("#btn-send").disabled = true;
+  $("#input").placeholder = "這一關已經過關了";
+  $("#rule").textContent = "這一關已經過關，想重玩請按「再玩一次」。";
+  renderRounds();
+  renderPlayAside();
+  scrollChat();
 }
 
 function renderRounds() {
@@ -2057,7 +2121,7 @@ function warmLevel(bookId, levelIdx) {
 
 // 換一句：同一關裡隨機挑一句還沒用過的原文
 function reroll() {
-  if (state.busy) return;
+  if (state.busy || state.round >= ROUNDS_PER_LEVEL) return;   // 這一關已結束（或在看過關紀錄）時不換句
   const pool = CORPUS[state.book.id].filter(s => s.level === state.levelIdx && !state.usedIds.has(s.id) && s.n >= 4);
   if (!pool.length) { addSystem("這一關的句子都出現過了。"); return; }
   const s = pool[Math.floor(Math.random() * pool.length)];
@@ -2088,6 +2152,15 @@ function finishLevel() {
   const pass = avg >= PASS_SCORE;
   saveLevelResult(b.id, state.levelIdx, avg);
   clearDraft(b.id, state.levelIdx);
+  if (pass) {
+    const chat = $("#chat").cloneNode(true);
+    chat.querySelectorAll(".waiting").forEach(el => el.closest(".msg")?.remove());
+    chat.querySelectorAll(".msg.transient, .result-inline").forEach(el => el.remove());
+    store.set(recordKey(b.id, state.levelIdx), {
+      chat: chat.innerHTML, scores: state.scores, issues: state.issues, usedIds: [...state.usedIds],
+      avg, d: new Date().toISOString().slice(0, 10)
+    });
+  }
   const p = getProgress(b.id);
   const allDone = p.done.length === b.levels.length;
   const hasNext = state.levelIdx + 1 < b.levels.length;
@@ -2263,7 +2336,12 @@ document.addEventListener("click", e => {
   else if (t.id === "btn-reroll") reroll();
   else if (t.id === "btn-restart") { if (confirm("確定要放棄目前進度，從這一關的開頭重來嗎？")) startLevel(state.levelIdx, { fresh: true }); }
   else if (t.id === "btn-reset") {
-    if (confirm("確定要清除所有書的闖關進度嗎？")) { store.remove("progress"); renderBooks(); }
+    if (confirm("確定要清除所有書的闖關進度嗎？")) {
+      store.remove("progress");
+      // 進行中的草稿和過關紀錄也一起清掉，拼圖才會真的回到沒玩過的樣子
+      try { Object.keys(localStorage).filter(k => /^wc\.(draft|record):/.test(k)).forEach(k => localStorage.removeItem(k)); } catch {}
+      renderBooks();
+    }
   }
   else if (t.dataset.back) { if (t.dataset.back === "levels") saveDraft(); show(t.dataset.back); }
   else if (t.dataset.tab) { state.tab = t.dataset.tab; renderBooks(); }
@@ -2304,6 +2382,7 @@ document.addEventListener("click", e => {
     else if (r === "books") show("books");
     else if (r === "next") startLevel(state.levelIdx + 1);
     else if (r === "retry") startLevel(state.levelIdx);
+    else if (r === "replay") startLevel(state.levelIdx, { fresh: true });
   }
 });
 
